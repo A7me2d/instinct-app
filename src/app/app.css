@@ -1,0 +1,85 @@
+﻿.page {
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding-block: calc(env(safe-area-inset-top) + 32px) calc(env(safe-area-inset-bottom) + 24px);
+  padding-inline: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-block-size: 100dvh;
+  box-sizing: border-box;
+}
+.header h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+.subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: transform 0.1s ease;
+}
+.link:active {
+  transform: scale(0.98);
+}
+.link.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.link.primary .description {
+  color: rgb(255 255 255 / 0.85);
+}
+.icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.title {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.description {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.tip {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.tip h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.tip p {
+  margin: 0;
+  color: var(--muted);
+}
+.footer {
+  margin-block-start: auto;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
