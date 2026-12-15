@@ -1,27 +1,96 @@
 <main class="login">
   <form class="card" (submit)="submit($event)">
     <h1>Instinct</h1>
-    <p class="hint">اكتب الباسورد علشان تفتح الشات</p>
 
-    <input
-      class="input"
-      type="password"
-      name="password"
-      autocomplete="current-password"
-      placeholder="الباسورد"
-      [value]="password()"
-      (input)="onInput($event)"
-      [attr.aria-invalid]="error() === 'wrong'"
-    />
+    @switch (step()) {
+      @case ('phone') {
+        <p class="hint">سجّل دخولك بحساب تليجرام بتاعك</p>
 
-    @if (error() === 'wrong') {
-      <p class="error" role="alert">الباسورد غلط</p>
-    } @else if (error() === 'error') {
-      <p class="error" role="alert">فيه مشكلة في الاتصال، جرّب تاني</p>
+        <input
+          #field
+          class="input ltr"
+          type="tel"
+          inputmode="tel"
+          name="phone"
+          autocomplete="tel"
+          dir="ltr"
+          placeholder="+201234567890"
+          aria-label="رقم التليفون"
+          [value]="phone()"
+          (input)="onInput(phone, $event)"
+        />
+        <p class="small">اكتب الرقم بكود الدولة وعلامة + في الأول.</p>
+
+        @if (accessCodeRequired()) {
+          <input
+            class="input"
+            type="text"
+            name="accessCode"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder="كود الدعوة"
+            aria-label="كود الدعوة"
+            [value]="accessCode()"
+            (input)="onInput(accessCode, $event)"
+          />
+        }
+      }
+      @case ('code') {
+        <p class="hint">تليجرام بعتلك كود. هتلاقيه جوّه تطبيق تليجرام نفسه (أو برسالة SMS).</p>
+
+        <input
+          #field
+          class="input ltr"
+          type="text"
+          inputmode="numeric"
+          name="code"
+          autocomplete="one-time-code"
+          dir="ltr"
+          placeholder="12345"
+          aria-label="كود تليجرام"
+          [value]="code()"
+          (input)="onInput(code, $event)"
+        />
+      }
+      @case ('password') {
+        <p class="hint">حسابك عليه تحقق بخطوتين. اكتب الباسورد بتاع التحقق بخطوتين في تليجرام.</p>
+
+        <input
+          #field
+          class="input"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="الباسورد"
+          aria-label="باسورد التحقق بخطوتين"
+          [value]="password()"
+          (input)="onInput(password, $event)"
+        />
+      }
     }
 
-    <button class="button" type="submit" [disabled]="!password() || busy()">
-      {{ busy() ? 'لحظة…' : 'دخول' }}
+    @if (errorText(); as text) {
+      <p class="error" role="alert">{{ text }}</p>
+    }
+
+    <button class="button" type="submit" [disabled]="!canSubmit() || busy()">
+      {{ busy() ? 'لحظة…' : step() === 'phone' ? 'ابعت الكود' : 'دخول' }}
     </button>
+
+    @if (step() !== 'phone') {
+      <button class="link" type="button" [disabled]="busy()" (click)="changeNumber()">
+        غيّر الرقم
+      </button>
+    }
+
+    @if (step() === 'phone') {
+      <aside class="notice" aria-label="تنبيه">
+        <p>
+          ده تطبيق شخصي غير رسمي، مش من تليجرام ولا من Instinct. لما تسجّل دخولك، التطبيق بيقدر يوصل
+          لحساب تليجرام بتاعك علشان يبعت ويقرا محادثتك مع Instinct. الجلسة بتتخزن على الجهاز ده بس.
+          تقدر تنهيها في أي وقت من تليجرام ← الإعدادات ← الأجهزة، أو من زرار تسجيل الخروج.
+        </p>
+      </aside>
+    }
   </form>
 </main>

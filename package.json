@@ -7,8 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "typecheck:api": "tsc -p api/tsconfig.json",
-    "telegram:session": "node scripts/create-session.mjs"
+    "typecheck:api": "tsc -p api/tsconfig.json"
   },
   "private": true,
   "packageManager": "npm@11.17.0",

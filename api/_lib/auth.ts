@@ -1,31 +1,31 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { open, seal } from './crypto';
 
-const COOKIE_NAME = 'instinct_auth';
-const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-const FAILED_LOGIN_DELAY_MS = 1000;
+const LOGIN_COOKIE = 'instinct_login';
+const SESSION_COOKIE = 'instinct_session';
+const LOGIN_MAX_AGE = 10 * 60;
+const SESSION_MAX_AGE = 30 * 24 * 60 * 60;
+const FAILED_DELAY_MS = 1000;
 
-function authSecret(): string {
-  const secret = process.env['AUTH_SECRET'];
-  if (!secret || secret.length < 32) {
-    throw new Error('AUTH_SECRET must be set to at least 32 characters');
-  }
-  return secret;
+export interface PendingLogin {
+  session: string;
+  phone: string;
+  phoneCodeHash: string;
+  exp: number;
 }
 
-function signature(expiresAt: number): string {
-  return createHmac('sha256', authSecret()).update(String(expiresAt)).digest('base64url');
+export interface UserSession {
+  session: string;
+  botId: string;
+  botAccessHash: string;
+  exp: number;
 }
 
-function safeEqual(a: string, b: string): boolean {
-  const hashA = createHash('sha256').update(a).digest();
-  const hashB = createHash('sha256').update(b).digest();
-  return timingSafeEqual(hashA, hashB);
-}
+const now = (): number => Math.floor(Date.now() / 1000);
 
 function readCookie(req: VercelRequest, name: string): string | undefined {
-  const header = req.headers.cookie ?? '';
-  for (const part of header.split(';')) {
+  for (const part of (req.headers.cookie ?? '').split(';')) {
     const [key, ...rest] = part.trim().split('=');
     if (key === name) {
       return rest.join('=');
@@ -34,52 +34,78 @@ function readCookie(req: VercelRequest, name: string): string | undefined {
   return undefined;
 }
 
-export function passwordMatches(input: unknown): boolean {
-  const expected = process.env['APP_PASSWORD'];
-  if (!expected || typeof input !== 'string') {
-    return false;
-  }
-  return safeEqual(input, expected);
+function readSealed<T extends { exp: number }>(req: VercelRequest, name: string): T | undefined {
+  const value = readCookie(req, name);
+  const payload = value ? open<T>(value) : undefined;
+  return payload && typeof payload.exp === 'number' && payload.exp > now() ? payload : undefined;
 }
 
-export function delayFailedLogin(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, FAILED_LOGIN_DELAY_MS));
+function cookie(name: string, value: string, maxAge: number): string {
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 }
 
-export function setAuthCookie(res: VercelResponse): void {
-  const expiresAt = Math.floor(Date.now() / 1000) + MAX_AGE_SECONDS;
-  const value = `${expiresAt}.${signature(expiresAt)}`;
-  res.setHeader(
-    'Set-Cookie',
-    `${COOKIE_NAME}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${MAX_AGE_SECONDS}`,
+/** Sets the given cookies in one response, keeping any Set-Cookie already queued. */
+function addCookies(res: VercelResponse, cookies: string[]): void {
+  const existing = res.getHeader('Set-Cookie');
+  const previous = Array.isArray(existing) ? existing : existing ? [String(existing)] : [];
+  res.setHeader('Set-Cookie', [...previous, ...cookies]);
+}
+
+export function readPendingLogin(req: VercelRequest): PendingLogin | undefined {
+  return readSealed<PendingLogin>(req, LOGIN_COOKIE);
+}
+
+export function readUserSession(req: VercelRequest): UserSession | undefined {
+  return readSealed<UserSession>(req, SESSION_COOKIE);
+}
+
+export function setPendingLogin(res: VercelResponse, login: Omit<PendingLogin, 'exp'>): void {
+  const payload: PendingLogin = { ...login, exp: now() + LOGIN_MAX_AGE };
+  addCookies(res, [cookie(LOGIN_COOKIE, seal(payload), LOGIN_MAX_AGE)]);
+}
+
+export function clearPendingLogin(res: VercelResponse): void {
+  addCookies(res, [cookie(LOGIN_COOKIE, '', 0)]);
+}
+
+export function setUserSession(res: VercelResponse, session: Omit<UserSession, 'exp'>): void {
+  const payload: UserSession = { ...session, exp: now() + SESSION_MAX_AGE };
+  addCookies(res, [cookie(SESSION_COOKIE, seal(payload), SESSION_MAX_AGE)]);
+}
+
+export function clearUserSession(res: VercelResponse): void {
+  addCookies(res, [cookie(SESSION_COOKIE, '', 0)]);
+}
+
+export function isAccessCodeRequired(): boolean {
+  return Boolean(process.env['ACCESS_CODE']);
+}
+
+function safeEqual(a: string, b: string): boolean {
+  return timingSafeEqual(
+    createHash('sha256').update(a).digest(),
+    createHash('sha256').update(b).digest(),
   );
 }
 
-export function clearAuthCookie(res: VercelResponse): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,
-  );
-}
-
-export function isAuthenticated(req: VercelRequest): boolean {
-  const value = readCookie(req, COOKIE_NAME);
-  if (!value) {
-    return false;
-  }
-  const [expiresAtText, sig] = value.split('.');
-  const expiresAt = Number(expiresAtText);
-  if (!Number.isInteger(expiresAt) || !sig || expiresAt < Date.now() / 1000) {
-    return false;
-  }
-  return safeEqual(sig, signature(expiresAt));
-}
-
-/** Answers 401 and returns false when the request has no valid login cookie. */
-export function requireAuth(req: VercelRequest, res: VercelResponse): boolean {
-  if (isAuthenticated(req)) {
+/** True when no ACCESS_CODE is configured, or the input matches it. */
+export function accessCodeMatches(input: unknown): boolean {
+  const expected = process.env['ACCESS_CODE'];
+  if (!expected) {
     return true;
   }
-  res.status(401).json({ error: 'unauthorized' });
-  return false;
+  return typeof input === 'string' && safeEqual(input, expected);
+}
+
+export function delayFailed(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, FAILED_DELAY_MS));
+}
+
+/** Returns the user's session, or answers 401 and returns undefined. */
+export function requireSession(req: VercelRequest, res: VercelResponse): UserSession | undefined {
+  const session = readUserSession(req);
+  if (!session) {
+    res.status(401).json({ error: 'unauthorized' });
+  }
+  return session;
 }
