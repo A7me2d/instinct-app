@@ -24,6 +24,31 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+/** Names of required settings that are missing or malformed. Names only, never values. */
+export function missingConfig(): string[] {
+  const missing: string[] = [];
+  if (!/^\d+$/.test(process.env['TG_API_ID'] ?? '')) {
+    missing.push('TG_API_ID');
+  }
+  if (!process.env['TG_API_HASH']) {
+    missing.push('TG_API_HASH');
+  }
+  if ((process.env['AUTH_SECRET'] ?? '').length < 32) {
+    missing.push('AUTH_SECRET');
+  }
+  return missing;
+}
+
+/** Answers 500 naming the missing settings and returns true; otherwise does nothing. */
+export function sendIfNotConfigured(res: VercelResponse): boolean {
+  const missing = missingConfig();
+  if (missing.length === 0) {
+    return false;
+  }
+  res.status(500).json({ error: 'not_configured', missing });
+  return true;
+}
+
 export function apiCredentials(): { apiId: number; apiHash: string } {
   return { apiId: Number(requiredEnv('TG_API_ID')), apiHash: requiredEnv('TG_API_HASH') };
 }
@@ -135,8 +160,10 @@ export function sendTelegramError(res: VercelResponse, error: unknown): void {
   if (sendIfRateLimited(res, error)) {
     return;
   }
-  console.error(errorMessageOf(error) || 'telegram request failed');
-  res.status(502).json({ error: 'telegram_error' });
+  // Telegram's error code (e.g. API_ID_INVALID) or the error class; never the message, which may hold user data.
+  const detail = errorMessageOf(error) || (error instanceof Error ? error.name : 'unknown');
+  console.error('telegram request failed:', detail);
+  res.status(502).json({ error: 'telegram_error', detail });
 }
 
 /** Error handler for authenticated calls: a dead session clears the cookie and answers 401. */

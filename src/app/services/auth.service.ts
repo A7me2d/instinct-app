@@ -15,6 +15,7 @@ const KNOWN_ERRORS: readonly LoginErrorKey[] = [
   'wrong_access_code',
   'invalid_phone',
   'telegram_error',
+  'not_configured',
   'no_pending_login',
   'invalid_code',
   'code_expired',

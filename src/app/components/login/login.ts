@@ -15,6 +15,7 @@ const MESSAGES: Record<Exclude<LoginFailure['error'], 'rate_limited'>, string> =
   wrong_access_code: 'كود الدعوة غلط',
   invalid_phone: 'الرقم مش مظبوط، اكتبه بكود الدولة وعلامة +',
   telegram_error: 'تليجرام مش بيرد دلوقتي، جرّب بعد شوية',
+  not_configured: 'إعدادات السيرفر ناقصة، كلّم صاحب التطبيق',
   no_pending_login: 'المحاولة انتهت، ابدأ من الأول',
   invalid_code: 'الكود غلط',
   code_expired: 'الكود انتهت صلاحيته، ابدأ من الأول',

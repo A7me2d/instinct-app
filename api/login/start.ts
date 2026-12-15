@@ -5,6 +5,7 @@ import {
   errorMessageOf,
   sendTelegramError,
   sessionString,
+  sendIfNotConfigured,
   sendIfRateLimited,
   withTemporaryClient,
 } from '../_lib/telegram';
@@ -13,6 +14,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.status(405).end();
+    return;
+  }
+  if (sendIfNotConfigured(res)) {
     return;
   }
   const body = (req.body ?? {}) as { phone?: unknown; accessCode?: unknown };
