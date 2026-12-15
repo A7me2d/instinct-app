@@ -1,0 +1,27 @@
+<main class="login">
+  <form class="card" (submit)="submit($event)">
+    <h1>Instinct</h1>
+    <p class="hint">اكتب الباسورد علشان تفتح الشات</p>
+
+    <input
+      class="input"
+      type="password"
+      name="password"
+      autocomplete="current-password"
+      placeholder="الباسورد"
+      [value]="password()"
+      (input)="onInput($event)"
+      [attr.aria-invalid]="error() === 'wrong'"
+    />
+
+    @if (error() === 'wrong') {
+      <p class="error" role="alert">الباسورد غلط</p>
+    } @else if (error() === 'error') {
+      <p class="error" role="alert">فيه مشكلة في الاتصال، جرّب تاني</p>
+    }
+
+    <button class="button" type="submit" [disabled]="!password() || busy()">
+      {{ busy() ? 'لحظة…' : 'دخول' }}
+    </button>
+  </form>
+</main>

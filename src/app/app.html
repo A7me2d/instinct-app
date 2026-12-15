@@ -1,33 +1,11 @@
-<main class="page">
-  <header class="header">
-    <h1>Instinct</h1>
-    <p class="subtitle">بنفتحلك الشات في تليجرام…</p>
-  </header>
-
-  <nav class="links">
-    <a class="link primary" [href]="chatUrl" (click)="openChat($event)">
-      <span class="icon" aria-hidden="true">💬</span>
-      <span class="text">
-        <span class="title">افتح الشات</span>
-        <span class="description">لو الشات ماتفتحش لوحده، دوس هنا</span>
-      </span>
-    </a>
-
-    @for (link of links; track link.url) {
-      <a class="link" [href]="link.url" target="_blank" rel="noopener noreferrer">
-        <span class="icon" aria-hidden="true">{{ link.icon }}</span>
-        <span class="text">
-          <span class="title">{{ link.title }}</span>
-          <span class="description">{{ link.description }}</span>
-        </span>
-      </a>
-    }
-  </nav>
-
-  <section class="tip">
-    <h2>أول مرة؟</h2>
-    <p>في الشات دوس <strong>Start</strong> الأول، وبعدها اكتب رسالتك.</p>
-  </section>
-
-  <footer class="footer">تطبيق شخصي غير رسمي، ومش تابع لشركة Instinct.</footer>
-</main>
+@switch (auth.status()) {
+  @case ('loggedIn') {
+    <app-chat />
+  }
+  @case ('loggedOut') {
+    <app-login />
+  }
+  @default {
+    <p class="loading">…</p>
+  }
+}
