@@ -1,29 +1,102 @@
-﻿:root {
+﻿/* Design tokens shared by every screen. Components use these variables only. */
+:root {
   color-scheme: light dark;
-  --bg: #f5f5f7;
-  --card: #ffffff;
-  --border: #e3e3e8;
-  --text: #111111;
-  --muted: #6b6b73;
-  --accent: #2aabee;
+
+  --font: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    Tahoma, sans-serif;
+
+  --bg: #f3f3f8;
+  --surface: #ffffff;
+  --surface-2: #ececf3;
+  --border: #e2e3ec;
+  --text: #15151c;
+  --muted: #6c6f80;
+
+  --accent: #6c5cff;
+  --accent-2: #3b9cff;
+  --accent-soft: rgb(108 92 255 / 0.12);
+  --accent-gradient: linear-gradient(135deg, #7b61ff 0%, #4f8bff 60%, #3bb4ff 100%);
+  --on-accent: #ffffff;
   --danger: #e5484d;
+  --danger-soft: rgb(229 72 77 / 0.12);
+  --success: #2fb67c;
+
+  --bubble-in: var(--surface);
+  --bubble-in-text: var(--text);
+  --bubble-out: var(--accent-gradient);
+  --bubble-out-text: var(--on-accent);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(20 20 40 / 0.06);
+  --shadow-md: 0 6px 24px rgb(20 20 40 / 0.08);
+  --glass: rgb(255 255 255 / 0.72);
+  --chat-glow: radial-gradient(1200px 600px at 100% 0%, rgb(108 92 255 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgb(59 180 255 / 0.08), transparent 60%);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Old names, kept so nothing breaks while components move to the tokens above. */
+  --card: var(--surface);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --border: #2c2c2e;
-    --text: #f5f5f7;
-    --muted: #98989f;
+    --bg: #0b0b11;
+    --surface: #17171f;
+    --surface-2: #20202b;
+    --border: #2a2a37;
+    --text: #f1f1f6;
+    --muted: #9b9daf;
+    --accent-soft: rgb(124 108 255 / 0.18);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 8px 28px rgb(0 0 0 / 0.45);
+    --glass: rgb(23 23 31 / 0.72);
+    --chat-glow: radial-gradient(1200px 600px at 100% 0%, rgb(108 92 255 / 0.14), transparent 60%),
+      radial-gradient(900px 500px at 0% 100%, rgb(59 180 255 / 0.1), transparent 60%);
   }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
 body {
   margin: 0;
+  block-size: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Tahoma, sans-serif;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

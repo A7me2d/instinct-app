@@ -1,0 +1,27 @@
+@if (loading()) {
+  <div class="skeletons" aria-busy="true" aria-label="بنحمّل المحادثة…">
+    @for (sk of skeletons; track $index) {
+      <div class="skeleton" [class.out]="sk.out" [style.inline-size]="sk.width"></div>
+    }
+  </div>
+} @else {
+  <div class="empty">
+    <span class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 2.5l2.2 6.3a3 3 0 0 0 1.9 1.9l6.4 2.3-6.4 2.3a3 3 0 0 0-1.9 1.9L12 23.5l-2.2-6.3a3 3 0 0 0-1.9-1.9L1.5 13l6.4-2.3a3 3 0 0 0 1.9-1.9L12 2.5z"
+        />
+      </svg>
+    </span>
+    <h2>أهلا! أنا Instinct</h2>
+    <p>ابدأ بأي سؤال، أو جرّب واحد من دول:</p>
+    <div class="chips">
+      @for (suggestion of suggestions; track suggestion) {
+        <button class="chip" type="button" (click)="pick.emit(suggestion)">
+          {{ suggestion }}
+        </button>
+      }
+    </div>
+    <button class="start" type="button" (click)="pick.emit('/start')">ابدأ بـ /start</button>
+  </div>
+}

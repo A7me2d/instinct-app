@@ -1,0 +1,88 @@
+@if (item(); as it) {
+  <article
+    class="bubble"
+    [class.out]="it.message.out"
+    [class.group-start]="it.groupStart"
+    [class.tail]="it.groupEnd"
+    [class.failed]="it.message.status === 'failed'"
+    [class.fresh]="!it.message.out || it.message.status === 'sending'"
+    (pointerdown)="pressStart($event, it.message.text)"
+    (pointermove)="pressMove($event)"
+    (pointerup)="pressEnd()"
+    (pointercancel)="pressEnd()"
+    (pointerleave)="pressEnd()"
+    (contextmenu)="contextCopy($event, it.message.text)"
+  >
+    @if (it.message.hasMedia) {
+      <p class="media">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.9-8.9a3.3 3.3 0 0 1 4.7 4.7l-8.9 8.9a1.7 1.7 0 0 1-2.4-2.4l8.2-8.2"
+          />
+        </svg>
+        مرفق، افتحه في تليجرام
+      </p>
+    }
+    @if (it.message.text) {
+      <p class="text" dir="auto">
+        @for (segment of it.segments; track $index) {
+          @switch (segment.kind) {
+            @case ('link') {
+              <a [href]="segment.href" target="_blank" rel="noopener noreferrer">{{
+                segment.text
+              }}</a>
+            }
+            @case ('bold') {
+              <strong>{{ segment.text }}</strong>
+            }
+            @case ('code') {
+              <code>{{ segment.text }}</code>
+            }
+            @default {
+              <span>{{ segment.text }}</span>
+            }
+          }
+        }
+      </p>
+    }
+    @if (it.message.status === 'failed') {
+      <footer class="meta failed-meta">
+        <button class="retry" type="button" (click)="retry.emit(it.message)">
+          ماتبعتتش · حاول تاني
+        </button>
+      </footer>
+    } @else if (it.message.status === 'sending') {
+      <footer class="meta">
+        <svg
+          class="clock"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-label="بيتبعت"
+          role="img"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </footer>
+    } @else if (it.groupEnd) {
+      <footer class="meta">
+        <time>{{ it.time }}</time>
+      </footer>
+    }
+  </article>
+} @else {
+  <div class="bubble typing group-start tail" role="status" aria-label="Instinct بيكتب">
+    <span></span><span></span><span></span>
+  </div>
+}

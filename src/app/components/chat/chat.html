@@ -1,98 +1,102 @@
-<div class="chat">
+<div class="chat" [style.block-size.px]="viewportHeight()">
   <header class="bar">
     <div class="who">
-      <span class="avatar" aria-hidden="true">I</span>
-      <div>
+      <span class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 2.5l2.2 6.3a3 3 0 0 0 1.9 1.9l6.4 2.3-6.4 2.3a3 3 0 0 0-1.9 1.9L12 23.5l-2.2-6.3a3 3 0 0 0-1.9-1.9L1.5 13l6.4-2.3a3 3 0 0 0 1.9-1.9L12 2.5z"
+          />
+        </svg>
+      </span>
+      <div class="titles">
         <h1>Instinct</h1>
-        <p class="status">
+        <p class="status" [class.offline]="chat.error() === 'connection'" aria-live="polite">
           @if (chat.awaitingReply()) {
-            بيكتب…
+            بيكتب<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
           } @else if (chat.error() === 'connection') {
             مش متصل
           } @else {
-            عن طريق تليجرام
+            متصل
           }
         </p>
       </div>
     </div>
-    <button class="logout" type="button" (click)="logout()">خروج</button>
-  </header>
-
-  <section class="messages" #list aria-live="polite">
-    @if (!chat.loaded()) {
-      <p class="center muted">بنحمّل المحادثة…</p>
-    } @else if (chat.messages().length === 0) {
-      <div class="center">
-        <p class="muted">مافيش رسايل لسه</p>
-        <button class="start" type="button" (click)="send('/start')">ابدأ المحادثة</button>
-      </div>
-    }
-
-    @for (message of chat.messages(); track message.id) {
-      <article
-        class="bubble"
-        [class.out]="message.out"
-        [class.failed]="message.status === 'failed'"
+    <button class="icon-btn" type="button" aria-label="تسجيل الخروج" (click)="logout()">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-        @if (message.hasMedia) {
-          <p class="media">📎 مرفق، افتحه في تليجرام</p>
-        }
-        @if (message.text) {
-          <p class="text" dir="auto">{{ message.text }}</p>
-        }
-        <footer class="meta">
-          @switch (message.status) {
-            @case ('sending') {
-              <span>بيتبعت…</span>
-            }
-            @case ('failed') {
-              <button class="retry" type="button" (click)="retry(message)">
-                ماتبعتتش، دوس للمحاولة تاني
-              </button>
-            }
-            @default {
-              <time>{{ message.date * 1000 | date: 'HH:mm' }}</time>
-            }
-          }
-        </footer>
-      </article>
-    }
-
-    @if (chat.awaitingReply()) {
-      <div class="bubble typing" aria-label="Instinct بيكتب">
-        <span></span><span></span><span></span>
-      </div>
-    }
-  </section>
-
-  @if (chat.error() === 'rate_limited') {
-    <p class="banner">تليجرام طالب نستنى شوية، هنكمل لوحدنا بعد لحظات</p>
-  } @else if (chat.error() === 'connection') {
-    <p class="banner">مش قادرين نوصل للسيرفر، هنحاول تاني لوحدنا</p>
-  }
-
-  <footer class="composer">
-    <textarea
-      #input
-      class="input"
-      rows="1"
-      dir="auto"
-      placeholder="اكتب رسالة…"
-      [maxLength]="maxLength"
-      [value]="draft()"
-      (input)="onInput($event)"
-      (keydown)="onKeydown($event)"
-    ></textarea>
-    <button
-      class="send"
-      type="button"
-      (click)="send()"
-      [disabled]="!draft().trim()"
-      aria-label="إرسال"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z" />
+        <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+        <path d="M16 8l4 4-4 4" />
+        <path d="M20 12H10" />
       </svg>
     </button>
-  </footer>
+  </header>
+
+  <div class="stage">
+    <section
+      class="messages"
+      #list
+      role="log"
+      aria-live="polite"
+      aria-label="المحادثة"
+      (scroll)="onScroll()"
+    >
+      @if (!chat.loaded()) {
+        <app-chat-placeholder [loading]="true" />
+      } @else if (items().length === 0) {
+        <app-chat-placeholder (pick)="send($event)" />
+      }
+
+      @for (item of items(); track item.key) {
+        @if (item.type === 'date') {
+          <div class="date-sep">
+            <span>{{ item.label }}</span>
+          </div>
+        } @else {
+          <app-message-bubble [item]="item" (retry)="retry($event)" (copyText)="copy($event)" />
+        }
+      }
+
+      @if (chat.awaitingReply()) {
+        <app-message-bubble />
+      }
+    </section>
+
+    @if (chat.error() === 'rate_limited') {
+      <p class="banner" role="status">تليجرام طالب نستنى شوية، هنكمل لوحدنا بعد لحظات</p>
+    } @else if (chat.error() === 'connection') {
+      <p class="banner" role="status">مش قادرين نوصل للسيرفر، هنحاول تاني لوحدنا</p>
+    }
+
+    @if (!nearBottom()) {
+      <button class="to-bottom" type="button" aria-label="آخر الرسايل" (click)="jumpToBottom()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+        @if (unread() > 0) {
+          <span class="badge">{{ unread() }}</span>
+        }
+      </button>
+    }
+
+    @if (toast()) {
+      <p class="toast" role="status">اتنسخ</p>
+    }
+  </div>
+
+  <app-chat-composer (submitted)="send($event)" />
 </div>

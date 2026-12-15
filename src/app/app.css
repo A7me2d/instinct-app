@@ -2,6 +2,29 @@
   min-block-size: 100dvh;
   display: grid;
   place-items: center;
-  margin: 0;
-  color: var(--muted);
+  background: var(--chat-glow), var(--bg);
+}
+
+.loading-logo {
+  inline-size: 72px;
+  block-size: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-md);
+  animation: pulse 1.8s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
 }

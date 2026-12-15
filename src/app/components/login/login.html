@@ -1,95 +1,179 @@
 <main class="login">
   <form class="card" (submit)="submit($event)">
-    <h1>Instinct</h1>
+    <header class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+          <path
+            d="M12 2.5l2.2 6.3a3 3 0 0 0 1.9 1.9l6.4 2.3-6.4 2.3a3 3 0 0 0-1.9 1.9L12 23.5l-2.2-6.3a3 3 0 0 0-1.9-1.9L1.5 13l6.4-2.3a3 3 0 0 0 1.9-1.9L12 2.5z"
+          />
+        </svg>
+      </div>
+      <h1>Instinct</h1>
+      <p class="subtitle">
+        @switch (step()) {
+          @case ('phone') {
+            ادخل بحساب تليجرام بتاعك
+          }
+          @case ('code') {
+            اكتب الكود اللي وصلك
+          }
+          @case ('password') {
+            حسابك عليه تحقق بخطوتين
+          }
+        }
+      </p>
+      <div class="steps" aria-hidden="true">
+        <span class="dot active"></span>
+        <span class="dot" [class.active]="step() !== 'phone'"></span>
+        <span class="dot" [class.active]="step() === 'password'"></span>
+      </div>
+    </header>
 
     @switch (step()) {
       @case ('phone') {
-        <p class="hint">سجّل دخولك بحساب تليجرام بتاعك</p>
+        <div class="step">
+          <div class="field">
+            <svg class="icon lead" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6.6 3h3l1.4 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3z"
+              />
+            </svg>
+            <input
+              #field
+              class="input ltr with-lead"
+              type="tel"
+              inputmode="tel"
+              name="phone"
+              autocomplete="tel"
+              dir="ltr"
+              placeholder="+201234567890"
+              aria-label="رقم التليفون"
+              [value]="phone()"
+              (input)="onInput(phone, $event)"
+            />
+          </div>
+          <p class="small">اكتب الرقم بكود الدولة وعلامة + في الأول.</p>
 
-        <input
-          #field
-          class="input ltr"
-          type="tel"
-          inputmode="tel"
-          name="phone"
-          autocomplete="tel"
-          dir="ltr"
-          placeholder="+201234567890"
-          aria-label="رقم التليفون"
-          [value]="phone()"
-          (input)="onInput(phone, $event)"
-        />
-        <p class="small">اكتب الرقم بكود الدولة وعلامة + في الأول.</p>
-
-        @if (accessCodeRequired()) {
-          <input
-            class="input"
-            type="text"
-            name="accessCode"
-            autocomplete="off"
-            autocapitalize="off"
-            placeholder="كود الدعوة"
-            aria-label="كود الدعوة"
-            [value]="accessCode()"
-            (input)="onInput(accessCode, $event)"
-          />
-        }
+          @if (accessCodeRequired()) {
+            <input
+              class="input"
+              type="text"
+              name="accessCode"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="كود الدعوة"
+              aria-label="كود الدعوة"
+              [value]="accessCode()"
+              (input)="onInput(accessCode, $event)"
+            />
+          }
+        </div>
       }
       @case ('code') {
-        <p class="hint">تليجرام بعتلك كود. هتلاقيه جوّه تطبيق تليجرام نفسه (أو برسالة SMS).</p>
-
-        <input
-          #field
-          class="input ltr"
-          type="text"
-          inputmode="numeric"
-          name="code"
-          autocomplete="one-time-code"
-          dir="ltr"
-          placeholder="12345"
-          aria-label="كود تليجرام"
-          [value]="code()"
-          (input)="onInput(code, $event)"
-        />
+        <div class="step">
+          <p class="small">تليجرام بعتلك كود. هتلاقيه جوّه تطبيق تليجرام نفسه (أو برسالة SMS).</p>
+          <input
+            #field
+            class="input ltr otp"
+            type="text"
+            inputmode="numeric"
+            name="code"
+            autocomplete="one-time-code"
+            dir="ltr"
+            placeholder="12345"
+            aria-label="كود تليجرام"
+            [value]="code()"
+            (input)="onInput(code, $event)"
+          />
+        </div>
       }
       @case ('password') {
-        <p class="hint">حسابك عليه تحقق بخطوتين. اكتب الباسورد بتاع التحقق بخطوتين في تليجرام.</p>
-
-        <input
-          #field
-          class="input"
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          placeholder="الباسورد"
-          aria-label="باسورد التحقق بخطوتين"
-          [value]="password()"
-          (input)="onInput(password, $event)"
-        />
+        <div class="step">
+          <p class="small">اكتب الباسورد بتاع التحقق بخطوتين في تليجرام.</p>
+          <div class="field">
+            <svg class="icon lead" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" />
+              <rect x="5" y="10" width="14" height="10" rx="2.5" />
+            </svg>
+            <input
+              #field
+              class="input with-lead with-trail"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              placeholder="الباسورد"
+              aria-label="باسورد التحقق بخطوتين"
+              [value]="password()"
+              (input)="onInput(password, $event)"
+            />
+            <button
+              class="toggle"
+              type="button"
+              [attr.aria-label]="showPassword() ? 'إخفاء الباسورد' : 'إظهار الباسورد'"
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePassword()"
+            >
+              @if (showPassword()) {
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a12 12 0 0 1-2.6 3.3" />
+                  <path d="M6.5 7.6A12.3 12.3 0 0 0 2.5 12c1 2 4.5 6 9.5 6 1.4 0 2.7-.3 3.8-.8" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                </svg>
+              } @else {
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              }
+            </button>
+          </div>
+        </div>
       }
     }
 
     @if (errorText(); as text) {
-      <p class="error" role="alert">{{ text }}</p>
+      <div class="error" role="alert">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.5l9.5 16.5h-19L12 3.5z" />
+          <path d="M12 10v4M12 17.2v.1" />
+        </svg>
+        <span>{{ text }}</span>
+      </div>
     }
 
     <button class="button" type="submit" [disabled]="!canSubmit() || busy()">
-      {{ busy() ? 'لحظة…' : step() === 'phone' ? 'ابعت الكود' : 'دخول' }}
+      @if (busy()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>لحظة…</span>
+      } @else {
+        {{ step() === 'phone' ? 'ابعت الكود' : 'دخول' }}
+      }
     </button>
 
     @if (step() !== 'phone') {
       <button class="link" type="button" [disabled]="busy()" (click)="changeNumber()">
+        <svg class="icon back" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
         غيّر الرقم
       </button>
     }
 
     @if (step() === 'phone') {
       <aside class="notice" aria-label="تنبيه">
-        <p>
-          ده تطبيق شخصي غير رسمي، مش من تليجرام ولا من Instinct. لما تسجّل دخولك، التطبيق بيقدر يوصل
-          لحساب تليجرام بتاعك علشان يبعت ويقرا محادثتك مع Instinct. الجلسة بتتخزن على الجهاز ده بس.
-          تقدر تنهيها في أي وقت من تليجرام ← الإعدادات ← الأجهزة، أو من زرار تسجيل الخروج.
-        </p>
+        <svg class="icon shield" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" />
+          <path d="M9 12l2.2 2.2L15.2 10" />
+        </svg>
+        <div>
+          <p class="notice-title">تطبيق شخصي غير رسمي</p>
+          <p>
+            مش من تليجرام ولا من Instinct. لما تسجّل دخولك، التطبيق بيقدر يوصل لحساب تليجرام بتاعك
+            علشان يبعت ويقرا محادثتك مع Instinct. الجلسة بتتخزن على الجهاز ده بس. تقدر تنهيها في أي
+            وقت من تليجرام ← الإعدادات ← الأجهزة، أو من زرار تسجيل الخروج.
+          </p>
+        </div>
       </aside>
     }
   </form>

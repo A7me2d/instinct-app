@@ -1,0 +1,28 @@
+<div class="composer">
+  <div class="pill">
+    <textarea
+      #input
+      class="input"
+      rows="1"
+      dir="auto"
+      placeholder="اكتب رسالة…"
+      aria-label="اكتب رسالة"
+      enterkeyhint="send"
+      [maxLength]="maxLength"
+      [value]="draft()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+    <button
+      class="send"
+      type="button"
+      (click)="send()"
+      [disabled]="!draft().trim()"
+      aria-label="إرسال"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z" />
+      </svg>
+    </button>
+  </div>
+</div>

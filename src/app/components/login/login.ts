@@ -40,6 +40,7 @@ export class Login {
   protected readonly accessCode = signal('');
   protected readonly code = signal('');
   protected readonly password = signal('');
+  protected readonly showPassword = signal(false);
   protected readonly busy = signal(false);
   protected readonly failure = signal<LoginFailure | null>(null);
 
@@ -77,6 +78,10 @@ export class Login {
   protected onInput(target: { set(value: string): void }, event: Event): void {
     target.set((event.target as HTMLInputElement).value);
     this.failure.set(null);
+  }
+
+  protected togglePassword(): void {
+    this.showPassword.update((shown) => !shown);
   }
 
   protected changeNumber(): void {
@@ -144,6 +149,7 @@ export class Login {
   private goTo(step: LoginStep): void {
     this.code.set('');
     this.password.set('');
+    this.showPassword.set(false);
     this.failure.set(null);
     this.step.set(step);
   }

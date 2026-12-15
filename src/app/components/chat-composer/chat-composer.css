@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.composer {
+  flex: none;
+  padding-block: 6px calc(env(safe-area-inset-bottom) + 10px);
+  padding-inline: 12px;
+}
+
+.pill {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px;
+  padding-inline-start: 14px;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.2s var(--ease);
+}
+
+.pill:focus-within {
+  border-color: var(--accent);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 40px;
+  max-block-size: 128px;
+  resize: none;
+  padding-block: 9px;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+}
+
+.send {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform 0.2s var(--ease),
+    opacity 0.2s var(--ease);
+}
+
+.send:disabled {
+  transform: scale(0.82);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.send svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* The arrow points toward the reading direction's end. */
+:host-context([dir='rtl']) .send svg {
+  transform: scaleX(-1);
+}
