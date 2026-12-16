@@ -1,0 +1,62 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-bottom) + 16px);
+  padding-inline: 12px;
+  background: rgb(0 0 0 / 0.92);
+  animation: fade 0.2s var(--ease) both;
+}
+
+.tools {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top) + 8px);
+  inset-inline: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tool {
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.tool svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.content {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-block-size: 0;
+  flex: 0 1 auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.caption {
+  margin: 12px 0 0;
+  max-inline-size: 640px;
+  color: #fff;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

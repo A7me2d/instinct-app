@@ -14,7 +14,6 @@
   align-items: flex-end;
   gap: 6px;
   padding: 4px;
-  padding-inline-start: 14px;
   border: 1px solid var(--border);
   border-radius: 26px;
   background: var(--surface);
@@ -80,6 +79,161 @@
 }
 
 /* The arrow points toward the reading direction's end. */
-:host-context([dir='rtl']) .send svg {
+:host-context([dir='rtl']) .send .arrow {
   transform: scaleX(-1);
+}
+
+.attach {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.attach:hover {
+  color: var(--accent);
+}
+
+.attach svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.picker {
+  display: none;
+}
+
+.tray {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 2px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.thumb.doc {
+  inline-size: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px;
+  font-size: 0.75rem;
+}
+
+.doc-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-size {
+  color: var(--muted);
+  unicode-bidi: plaintext;
+}
+
+.remove {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  inline-size: 24px;
+  block-size: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+
+.remove svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.attach:disabled {
+  opacity: 0.4;
+}
+
+.rec {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.dot {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  transition: transform 0.1s linear;
+}
+
+.rec-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.rec-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pill.listening {
+  border-color: var(--danger);
+}
+
+.send.busy {
+  cursor: default;
+}
+
+.spinner {
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-block-start-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

@@ -117,6 +117,20 @@ h1 {
   color: var(--text);
 }
 
+.icon-btn.on {
+  color: var(--accent);
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+}
+
 .icon-btn svg {
   inline-size: 22px;
   block-size: 22px;
@@ -240,6 +254,20 @@ h1 {
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1;
+}
+
+.drop {
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: none;
 }
 
 /* Motion */

@@ -45,8 +45,7 @@
   border-color: var(--danger);
 }
 
-.text,
-.media {
+.text {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -70,22 +69,8 @@
   unicode-bidi: isolate;
 }
 
-.media {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.875rem;
-  opacity: 0.85;
-}
-
-.media + .text {
-  margin-block-start: 4px;
-}
-
-.media svg {
-  flex: none;
-  inline-size: 18px;
-  block-size: 18px;
+.bubble.has-media {
+  max-inline-size: min(82%, 320px);
 }
 
 .meta {

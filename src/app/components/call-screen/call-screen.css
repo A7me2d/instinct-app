@@ -1,0 +1,226 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: calc(env(safe-area-inset-top) + 40px) calc(env(safe-area-inset-bottom) + 24px);
+  padding-inline: 24px;
+  background:
+    radial-gradient(600px 400px at 50% 30%, rgb(108 92 255 / 0.45), transparent 70%),
+    linear-gradient(180deg, #14122b 0%, #0b0b11 100%);
+  color: #fff;
+  text-align: center;
+  animation: rise 0.25s var(--ease) both;
+}
+
+.top h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.status {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.avatar-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 220px;
+  block-size: 220px;
+}
+
+.avatar {
+  position: relative;
+  inline-size: 120px;
+  block-size: 120px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  box-shadow: 0 12px 40px rgb(108 92 255 / 0.5);
+}
+
+.avatar svg {
+  inline-size: 54px;
+  block-size: 54px;
+}
+
+.wave {
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  background: rgb(123 97 255 / 0.25);
+  transition: transform 0.1s linear;
+}
+
+.wave.two {
+  inset: 20px;
+  background: rgb(79 139 255 / 0.12);
+}
+
+[data-state='incoming'] .wave,
+[data-state='speaking'] .wave {
+  animation: pulse 1.6s ease-out infinite;
+}
+
+[data-state='speaking'] .wave.two,
+[data-state='incoming'] .wave.two {
+  animation-delay: 0.4s;
+}
+
+[data-state='thinking'] .avatar,
+[data-state='transcribing'] .avatar,
+[data-state='connecting'] .avatar {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.caption {
+  min-block-size: 96px;
+  max-inline-size: 560px;
+  inline-size: 100%;
+  overflow-y: auto;
+  max-block-size: 30dvh;
+}
+
+.caption p {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.who {
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.hint {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.round {
+  inline-size: 68px;
+  block-size: 68px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), opacity 0.2s;
+}
+
+.round:active {
+  transform: scale(0.94);
+}
+
+.round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.round svg {
+  inline-size: 30px;
+  block-size: 30px;
+}
+
+.decline {
+  background: #e5484d;
+}
+
+.decline svg {
+  transform: rotate(0deg);
+}
+
+.accept {
+  background: #2fb67c;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+
+.soft {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.soft.active {
+  background: #fff;
+  color: #14122b;
+}
+
+.link,
+.switch {
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.6);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.switch input {
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--accent);
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

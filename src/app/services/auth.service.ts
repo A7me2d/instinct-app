@@ -1,6 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { MediaService } from './media.service';
+import { PushService } from './push.service';
+import { VoiceService } from './voice.service';
 import {
   LoginErrorKey,
   LoginFailure,
@@ -27,6 +30,10 @@ const DEFAULT_RETRY_AFTER = 60;
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly push = inject(PushService);
+  private readonly media = inject(MediaService);
+  private readonly voice = inject(VoiceService);
+  private pushKey: string | null = null;
 
   readonly status = signal<AuthStatus>('checking');
   readonly accessCodeRequired = signal(false);
@@ -34,10 +41,20 @@ export class AuthService {
   async check(): Promise<void> {
     try {
       const session = await firstValueFrom(
-        this.http.get<{ authenticated: boolean; accessCodeRequired: boolean }>('/api/session'),
+        this.http.get<{
+          authenticated: boolean;
+          accessCodeRequired: boolean;
+          pushKey?: string | null;
+          voice?: { stt?: unknown; tts?: unknown };
+        }>('/api/session'),
       );
       this.accessCodeRequired.set(session.accessCodeRequired === true);
+      this.pushKey = typeof session.pushKey === 'string' ? session.pushKey : null;
+      this.voice.configure(session.voice);
       this.status.set(session.authenticated ? 'loggedIn' : 'loggedOut');
+      if (session.authenticated) {
+        void this.push.configure(this.pushKey);
+      }
     } catch {
       this.status.set('loggedOut');
     }
@@ -75,12 +92,16 @@ export class AuthService {
     try {
       await firstValueFrom(this.http.post('/api/logout', {}));
     } finally {
+      await this.push.reset();
+      this.media.clear();
       this.status.set('loggedOut');
     }
   }
 
   /** Called when the API answers 401, for example after the login cookie expired. */
   markLoggedOut(): void {
+    this.push.state.set('hidden');
+    this.media.clear();
     this.status.set('loggedOut');
   }
 
@@ -89,6 +110,7 @@ export class AuthService {
       return this.unexpected();
     }
     this.status.set('loggedIn');
+    void this.push.configure(this.pushKey);
     return { ok: true, next: 'done' };
   }
 

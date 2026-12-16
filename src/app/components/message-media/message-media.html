@@ -1,0 +1,92 @@
+@switch (layout()) {
+  @case ('picture') {
+    <button
+      class="picture"
+      type="button"
+      [class.sticker]="info().kind === 'sticker'"
+      [style.aspect-ratio]="ratio()"
+      [attr.aria-label]="info().kind === 'sticker' ? 'ستيكر' : 'افتح الصورة'"
+      (click)="openPicture()"
+    >
+      @if (previewUrl(); as src) {
+        <img [src]="src" alt="" loading="lazy" decoding="async" />
+      }
+      @if (progress() !== null) {
+        <span class="ring" [style.--p]="percent()" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100"></span>
+      }
+    </button>
+  }
+  @case ('video') {
+    <button
+      class="picture video"
+      type="button"
+      [style.aspect-ratio]="ratio() ?? '16 / 9'"
+      aria-label="شغّل الفيديو"
+      (click)="openVideo()"
+    >
+      @if (message().localUrl) {
+        <video [src]="message().localUrl" muted playsinline preload="metadata"></video>
+      } @else if (previewUrl(); as src) {
+        <img [src]="src" alt="" loading="lazy" decoding="async" />
+      }
+      @if (progress() !== null) {
+        <span class="ring" [style.--p]="percent()" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100"></span>
+      } @else {
+        <span class="play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+        </span>
+      }
+      @if (durationText() || sizeText()) {
+        <span class="chip">{{ durationText() || sizeText() }}</span>
+      }
+    </button>
+  }
+  @case ('audio') {
+    @if (audioUrl(); as src) {
+      <audio class="player" [src]="src" controls autoplay></audio>
+    } @else {
+      <button class="row" type="button" (click)="playAudio()" [disabled]="message().id <= 0">
+        <span class="round">
+          @if (progress() !== null) {
+            <span class="ring small" [style.--p]="percent()"></span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          }
+        </span>
+        <span class="details">
+          <span class="name">{{ info().kind === 'voice' ? 'رسالة صوتية' : fileName() }}</span>
+          <span class="sub">{{ durationText() }}{{ durationText() && sizeText() ? ' · ' : '' }}{{ sizeText() }}</span>
+        </span>
+      </button>
+    }
+  }
+  @case ('file') {
+    <button class="row" type="button" (click)="saveFile()" [attr.aria-label]="'حفظ ' + fileName()">
+      <span class="round ext">
+        @if (progress() !== null) {
+          <span class="ring small" [style.--p]="percent()"></span>
+        } @else {
+          {{ extension() }}
+        }
+      </span>
+      <span class="details">
+        <span class="name" dir="auto">{{ fileName() }}</span>
+        <span class="sub">
+          @if (progress() !== null) {
+            {{ message().status === 'sending' ? 'بيرفع' : 'بينزل' }} {{ percent() }}%
+          } @else {
+            {{ sizeText() }}
+          }
+        </span>
+      </span>
+    </button>
+  }
+  @default {
+    <p class="note">{{ noteText() }}</p>
+  }
+}
+@if (failed()) {
+  <p class="note error" role="alert">ماعرفناش نجيب الملف، جرّب تاني</p>
+}

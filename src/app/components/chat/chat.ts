@@ -7,6 +7,7 @@ import {
   OnInit,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   signal,
   untracked,
@@ -15,24 +16,52 @@ import {
 import { ChatMessage } from '../../models/chat-message.model';
 import { AuthService } from '../../services/auth.service';
 import { ChatService } from '../../services/chat.service';
+import { PushService } from '../../services/push.service';
+import { CallService } from '../../services/call.service';
+import { VoiceError, VoiceService } from '../../services/voice.service';
+import { CallScreen } from '../call-screen/call-screen';
 import { buildChatView } from '../../utils/chat-view.util';
-import { ChatComposer } from '../chat-composer/chat-composer';
+import { ChatComposer, ComposerDraft, VOICE_MESSAGES } from '../chat-composer/chat-composer';
+import { MediaViewer } from '../media-viewer/media-viewer';
+import { MediaView } from '../message-media/message-media';
 import { ChatPlaceholder } from '../chat-placeholder/chat-placeholder';
 import { MessageBubble } from '../message-bubble/message-bubble';
 
 /** Closer than this to the end of the list counts as "at the bottom". */
 const NEAR_BOTTOM_PX = 120;
 const TOAST_MS = 1500;
+const LONG_TOAST_MS = 5000;
+
+const PUSH_MESSAGES: Record<string, string> = {
+  on: 'هيوصلك إشعار لما Instinct يرد',
+  off: 'الإشعارات اتقفلت',
+  install:
+    'على الآيفون: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح Instinct من هناك علشان الإشعارات تشتغل',
+  blocked: 'الإشعارات مقفولة للتطبيق، افتحها من إعدادات الجهاز',
+  unsupported: 'المتصفح ده مش بيدعم الإشعارات',
+  error: 'ماعرفناش نشغّل الإشعارات، جرّب تاني',
+};
 
 @Component({
   selector: 'app-chat',
-  imports: [ChatComposer, ChatPlaceholder, MessageBubble],
+  imports: [CallScreen, ChatComposer, ChatPlaceholder, MediaViewer, MessageBubble],
   templateUrl: './chat.html',
   styleUrl: './chat.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Chat implements OnInit, OnDestroy {
   protected readonly chat = inject(ChatService);
+  protected readonly push = inject(PushService);
+  protected readonly call = inject(CallService);
+  protected readonly voice = inject(VoiceService);
+  /** Opened from a "Instinct is calling" notification: ring once the chat has loaded. */
+  private ringWhenLoaded = false;
+
+  private readonly onWorkerMessage = (event: MessageEvent) => {
+    if ((event.data as { type?: string } | null)?.type === 'instinct-incoming-call') {
+      this.call.ring();
+    }
+  };
   private readonly auth = inject(AuthService);
   private readonly window = inject(DOCUMENT).defaultView;
 
@@ -41,7 +70,11 @@ export class Chat implements OnInit, OnDestroy {
   protected readonly nearBottom = signal(true);
   /** Incoming messages that arrived while the user was reading older ones. */
   protected readonly unread = signal(0);
-  protected readonly toast = signal(false);
+  protected readonly toast = signal<string | null>(null);
+  protected readonly viewing = signal<MediaView | null>(null);
+  protected readonly dragging = signal(false);
+  private readonly composer = viewChild.required(ChatComposer);
+  private dragDepth = 0;
   /** Visible height while the on-screen keyboard is open; null means use 100dvh. */
   protected readonly viewportHeight = signal<number | null>(null);
 
@@ -66,6 +99,20 @@ export class Chat implements OnInit, OnDestroy {
   };
 
   constructor() {
+    effect(() => {
+      const error = this.call.error();
+      if (error) {
+        this.showToast(VOICE_MESSAGES[error as VoiceError] ?? VOICE_MESSAGES.failed, 5000);
+        this.call.error.set(null);
+      }
+    });
+    effect(() => {
+      if (this.chat.loaded() && this.ringWhenLoaded) {
+        this.ringWhenLoaded = false;
+        untracked(() => this.call.ring());
+      }
+    });
+
     // Follow new messages only when the user is already at the bottom or just sent something.
     afterRenderEffect(() => {
       const messages = this.chat.messages();
@@ -91,12 +138,21 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const url = new URL(this.window?.location.href ?? 'http://x/');
+    if (url.searchParams.get('call') === 'incoming') {
+      this.ringWhenLoaded = true;
+      url.searchParams.delete('call');
+      this.window?.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+    this.window?.navigator.serviceWorker?.addEventListener('message', this.onWorkerMessage);
     this.chat.start();
     this.window?.visualViewport?.addEventListener('resize', this.onViewportChange);
     this.window?.visualViewport?.addEventListener('scroll', this.onViewportChange);
   }
 
   ngOnDestroy(): void {
+    this.call.hangUp();
+    this.window?.navigator.serviceWorker?.removeEventListener('message', this.onWorkerMessage);
     this.chat.stop();
     this.window?.visualViewport?.removeEventListener('resize', this.onViewportChange);
     this.window?.visualViewport?.removeEventListener('scroll', this.onViewportChange);
@@ -118,12 +174,60 @@ export class Chat implements OnInit, OnDestroy {
     this.unread.set(0);
   }
 
-  protected send(text: string): void {
+  protected send(draft: ComposerDraft): void {
+    if (draft.files.length) {
+      this.forceScroll = true;
+      void this.chat.sendFiles(draft.files, draft.text);
+    } else {
+      this.sendText(draft.text);
+    }
+  }
+
+  protected sendText(text: string): void {
     if (!text.trim()) {
       return;
     }
     this.forceScroll = true;
     void this.chat.send(text);
+  }
+
+  protected async togglePush(): Promise<void> {
+    const result = await this.push.toggle();
+    this.showToast(PUSH_MESSAGES[result], LONG_TOAST_MS);
+  }
+
+  protected onDragEnter(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) {
+      event.preventDefault();
+      this.dragDepth++;
+      this.dragging.set(true);
+    }
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) {
+      event.preventDefault();
+    }
+  }
+
+  protected onDragLeave(): void {
+    this.dragDepth = Math.max(0, this.dragDepth - 1);
+    if (this.dragDepth === 0) {
+      this.dragging.set(false);
+    }
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragDepth = 0;
+    this.dragging.set(false);
+    this.composer().addFiles(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  protected showToast(text: string, duration = TOAST_MS): void {
+    this.toast.set(text);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.toast.set(null), duration);
   }
 
   protected retry(message: ChatMessage): void {
@@ -139,11 +243,7 @@ export class Chat implements OnInit, OnDestroy {
 
   protected copy(text: string): void {
     navigator.clipboard?.writeText(text).then(
-      () => {
-        this.toast.set(true);
-        clearTimeout(this.toastTimer);
-        this.toastTimer = setTimeout(() => this.toast.set(false), TOAST_MS);
-      },
+      () => this.showToast('اتنسخ'),
       () => undefined,
     );
   }

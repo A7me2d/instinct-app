@@ -2,11 +2,38 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/instinct-app/browser",
-  "rewrites": [{ "source": "/((?!api/)(?!.*\\.).*)", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/((?!api/)(?!.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
-      "source": "/(ngsw-worker.js|ngsw.json|index.html|manifest.webmanifest)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "source": "/(ngsw-worker.js|sw.js|ngsw.json|index.html|manifest.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/push/check.ts": {
+      "maxDuration": 60
+    },
+    "api/upload.ts": {
+      "maxDuration": 60
+    },
+    "api/media.ts": {
+      "maxDuration": 60
+    },
+    "api/voice/transcribe.ts": {
+      "maxDuration": 60
+    },
+    "api/voice/speak.ts": {
+      "maxDuration": 60
+    }
+  }
 }
