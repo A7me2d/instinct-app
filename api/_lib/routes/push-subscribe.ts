@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../_lib/auth';
-import { parseSubscription, pushConfigured, savePush } from '../_lib/push';
-import { getUserClient, instinctPeer, sendSessionError } from '../_lib/telegram';
+import { requireSession } from '../auth';
+import { parseSubscription, pushConfigured, savePush } from '../push';
+import { getUserClient, instinctPeer, sendSessionError } from '../telegram';
 
 /** Turns notifications on for this login. Body: { subscription } from PushManager.subscribe(). */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
