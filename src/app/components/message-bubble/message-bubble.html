@@ -5,6 +5,7 @@
     [class.group-start]="it.groupStart"
     [class.tail]="it.groupEnd"
     [class.failed]="it.message.status === 'failed'"
+    [class.has-media]="!!it.message.media"
     [class.fresh]="!it.message.out || it.message.status === 'sending'"
     (pointerdown)="pressStart($event, it.message.text)"
     (pointermove)="pressMove($event)"
@@ -13,23 +14,8 @@
     (pointerleave)="pressEnd()"
     (contextmenu)="contextCopy($event, it.message.text)"
   >
-    @if (it.message.hasMedia) {
-      <p class="media">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path
-            d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.9-8.9a3.3 3.3 0 0 1 4.7 4.7l-8.9 8.9a1.7 1.7 0 0 1-2.4-2.4l8.2-8.2"
-          />
-        </svg>
-        مرفق، افتحه في تليجرام
-      </p>
+    @if (it.message.media) {
+      <app-message-media [message]="it.message" (view)="view.emit($event)" />
     }
     @if (it.message.text) {
       <p class="text" dir="auto">

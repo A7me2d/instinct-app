@@ -1,28 +1,105 @@
 <div class="composer">
-  <div class="pill">
+  @if (attachments().length) {
+    <ul class="tray" aria-label="الملفات اللي هتتبعت">
+      @for (a of attachments(); track a.preview ?? $index; let i = $index) {
+        <li class="thumb" [class.doc]="!a.preview">
+          @if (a.preview) {
+            <img [src]="a.preview" alt="" />
+          } @else {
+            <span class="doc-name" dir="auto">{{ a.file.name }}</span>
+            <span class="doc-size">{{ a.size }}</span>
+          }
+          <button class="remove" type="button" [attr.aria-label]="'شيل ' + a.file.name" (click)="remove(i)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M7 7l10 10M17 7L7 17" />
+            </svg>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <div class="pill" [class.listening]="dictation() !== 'idle'">
+    @if (dictation() === 'idle') {
+      <button class="attach" type="button" aria-label="إرفاق صور أو ملفات" (click)="pick()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.9-8.9a3.3 3.3 0 0 1 4.7 4.7l-8.9 8.9a1.7 1.7 0 0 1-2.4-2.4l8.2-8.2"
+          />
+        </svg>
+      </button>
+    } @else {
+      <button
+        class="attach"
+        type="button"
+        aria-label="إلغاء التسجيل"
+        [disabled]="dictation() === 'transcribing'"
+        (click)="cancelDictation()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M7 7l10 10M17 7L7 17" />
+        </svg>
+      </button>
+      <div class="rec" role="status" aria-live="polite">
+        @if (dictation() === 'transcribing') {
+          <span class="rec-text">بحوّل كلامك لنص…</span>
+        } @else {
+          <span class="dot" [style.transform]="'scale(' + (1 + level()) + ')'" aria-hidden="true"></span>
+          <span class="rec-time">{{ elapsedText() }}</span>
+          <span class="rec-text" dir="auto">{{ heard() || (dictation() === 'starting' ? 'بنفتح المايك…' : 'اتكلم… وبعدين اضغط ✓') }}</span>
+        }
+      </div>
+    }
+    <input #picker class="picker" type="file" multiple tabindex="-1" aria-hidden="true" (change)="onPicked($event)" />
     <textarea
       #input
       class="input"
+      [hidden]="dictation() !== 'idle'"
       rows="1"
       dir="auto"
-      placeholder="اكتب رسالة…"
+      [placeholder]="attachments().length ? 'أضف تعليق…' : 'اكتب رسالة…'"
       aria-label="اكتب رسالة"
       enterkeyhint="send"
-      [maxLength]="maxLength"
+      [maxLength]="maxLength()"
       [value]="draft()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
+      (paste)="onPaste($event)"
     ></textarea>
-    <button
-      class="send"
-      type="button"
-      (click)="send()"
-      [disabled]="!draft().trim()"
-      aria-label="إرسال"
-    >
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z" />
-      </svg>
-    </button>
+    @switch (dictation()) {
+      @case ('recording') {
+        <button class="send" type="button" (click)="finishDictation()" aria-label="خلّصت، حوّل لنص">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </button>
+      }
+      @case ('idle') {
+        @if (showMic()) {
+          <button class="send" type="button" (click)="startDictation()" aria-label="اتكلم وحوّل كلامك لنص">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+            </svg>
+          </button>
+        } @else {
+          <button class="send" type="button" (click)="send()" [disabled]="!canSend()" aria-label="إرسال">
+            <svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z" />
+            </svg>
+          </button>
+        }
+      }
+      @default {
+        <span class="send busy" aria-hidden="true"><span class="spinner"></span></span>
+      }
+    }
   </div>
 </div>

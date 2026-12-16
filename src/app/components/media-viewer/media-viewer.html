@@ -1,0 +1,32 @@
+<div class="viewer" role="dialog" aria-modal="true" aria-label="عرض الوسائط" (click)="closed.emit()">
+  <div class="tools" (click)="$event.stopPropagation()">
+    <button #close class="tool" type="button" aria-label="إغلاق" (click)="closed.emit()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+    @if (view().message.id > 0) {
+      <button class="tool" type="button" aria-label="حفظ" (click)="save()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+        </svg>
+      </button>
+    }
+  </div>
+  @if (view().kind === 'video') {
+    <video
+      class="content"
+      [src]="view().url"
+      controls
+      autoplay
+      playsinline
+      [loop]="view().message.media?.kind === 'animation'"
+      (click)="$event.stopPropagation()"
+    ></video>
+  } @else {
+    <img class="content" [src]="view().url" alt="" (click)="$event.stopPropagation()" />
+  }
+  @if (view().message.text) {
+    <p class="caption" dir="auto" (click)="$event.stopPropagation()">{{ view().message.text }}</p>
+  }
+</div>

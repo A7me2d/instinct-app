@@ -1,0 +1,162 @@
+:host {
+  display: block;
+  margin: -4px -8px 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.picture {
+  position: relative;
+  display: block;
+  inline-size: min(280px, 70vw);
+  max-block-size: 360px;
+  min-block-size: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.picture.sticker {
+  inline-size: 160px;
+  background: none;
+}
+
+.picture img,
+.picture video {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.sticker img {
+  object-fit: contain;
+}
+
+.play,
+.ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+}
+
+.play svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.ring {
+  background:
+    radial-gradient(closest-side, rgb(0 0 0 / 0.5) 78%, transparent 80%),
+    conic-gradient(#fff calc(var(--p, 0) * 1%), rgb(255 255 255 / 0.25) 0);
+}
+
+.ring.small {
+  position: static;
+  inline-size: 30px;
+  block-size: 30px;
+  background:
+    radial-gradient(closest-side, var(--accent) 76%, transparent 78%),
+    conic-gradient(#fff calc(var(--p, 0) * 1%), rgb(255 255 255 / 0.3) 0);
+}
+
+.chip {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  font-size: 0.72rem;
+  direction: ltr;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-inline-size: 200px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.round {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.round svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.round.ext {
+  border-radius: 12px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  font-size: 0.75rem;
+  unicode-bidi: plaintext;
+  opacity: 0.75;
+}
+
+.player {
+  display: block;
+  inline-size: min(280px, 70vw);
+  margin: 4px 8px;
+}
+
+.note {
+  margin: 4px 8px 0;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.note.error {
+  color: var(--danger);
+  opacity: 1;
+}

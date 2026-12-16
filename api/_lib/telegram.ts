@@ -5,6 +5,7 @@ import { Api, TelegramClient } from 'telegram';
 import { LogLevel } from 'telegram/extensions/Logger';
 import { StringSession } from 'telegram/sessions';
 import { clearUserSession, type UserSession } from './auth';
+import { describeMedia, type MediaInfo } from './media';
 
 export const BOT_USERNAME = 'instinct_telegram_bot';
 
@@ -13,7 +14,7 @@ export interface ChatMessage {
   out: boolean;
   text: string;
   date: number;
-  hasMedia: boolean;
+  media: MediaInfo | null;
 }
 
 function requiredEnv(name: string): string {
@@ -125,7 +126,7 @@ export function toChatMessage(message: Api.Message): ChatMessage {
     out: Boolean(message.out),
     text: message.message ?? '',
     date: message.date,
-    hasMedia: Boolean(message.media),
+    media: describeMedia(message.media),
   };
 }
 

@@ -9,7 +9,7 @@ function at(day: number, hour: number, minute: number): number {
 }
 
 function message(id: number, out: boolean, date: number): ChatMessage {
-  return { id, out, text: `m${id}`, date, hasMedia: false };
+  return { id, out, text: `m${id}`, date, media: null };
 }
 
 describe('buildChatView', () => {

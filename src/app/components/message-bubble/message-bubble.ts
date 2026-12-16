@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, input, output } from '@angular/core';
 import { ChatMessage } from '../../models/chat-message.model';
 import { MessageItem } from '../../utils/chat-view.util';
+import { MediaView, MessageMedia } from '../message-media/message-media';
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_MOVE_PX = 10;
@@ -8,6 +9,7 @@ const LONG_PRESS_MOVE_PX = 10;
 /** One chat bubble, or the typing bubble when no item is given. */
 @Component({
   selector: 'app-message-bubble',
+  imports: [MessageMedia],
   templateUrl: './message-bubble.html',
   styleUrl: './message-bubble.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +19,8 @@ export class MessageBubble implements OnDestroy {
   readonly retry = output<ChatMessage>();
   /** Asked for by a long press or a right click. */
   readonly copyText = output<string>();
+  /** A photo or video was opened. */
+  readonly view = output<MediaView>();
 
   private pressTimer: ReturnType<typeof setTimeout> | undefined;
   private pressOrigin = { x: 0, y: 0 };

@@ -1,4 +1,11 @@
-<div class="chat" [style.block-size.px]="viewportHeight()">
+<div
+  class="chat"
+  [style.block-size.px]="viewportHeight()"
+  (dragenter)="onDragEnter($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
   <header class="bar">
     <div class="who">
       <span class="avatar" aria-hidden="true">
@@ -21,6 +28,49 @@
         </p>
       </div>
     </div>
+    <div class="actions">
+    @if (voice.canListen()) {
+      <button class="icon-btn" type="button" aria-label="اتصل بـ Instinct" (click)="call.start()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+        </svg>
+      </button>
+    }
+    @if (push.state() !== 'hidden' && push.state() !== 'unsupported') {
+      <button
+        class="icon-btn"
+        type="button"
+        [class.on]="push.state() === 'on'"
+        [attr.aria-pressed]="push.state() === 'on'"
+        [attr.aria-label]="push.state() === 'on' ? 'إيقاف الإشعارات' : 'تشغيل الإشعارات'"
+        [disabled]="push.state() === 'busy'"
+        (click)="togglePush()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          [attr.fill]="push.state() === 'on' ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
+          <path d="M10 20a2.2 2.2 0 0 0 4 0" />
+          @if (push.state() === 'blocked') {
+            <path d="M4 4l16 16" />
+          }
+        </svg>
+      </button>
+    }
     <button class="icon-btn" type="button" aria-label="تسجيل الخروج" (click)="logout()">
       <svg
         viewBox="0 0 24 24"
@@ -36,6 +86,7 @@
         <path d="M20 12H10" />
       </svg>
     </button>
+    </div>
   </header>
 
   <div class="stage">
@@ -50,7 +101,7 @@
       @if (!chat.loaded()) {
         <app-chat-placeholder [loading]="true" />
       } @else if (items().length === 0) {
-        <app-chat-placeholder (pick)="send($event)" />
+        <app-chat-placeholder (pick)="sendText($event)" />
       }
 
       @for (item of items(); track item.key) {
@@ -59,7 +110,12 @@
             <span>{{ item.label }}</span>
           </div>
         } @else {
-          <app-message-bubble [item]="item" (retry)="retry($event)" (copyText)="copy($event)" />
+          <app-message-bubble
+            [item]="item"
+            (retry)="retry($event)"
+            (copyText)="copy($event)"
+            (view)="viewing.set($event)"
+          />
         }
       }
 
@@ -93,10 +149,22 @@
       </button>
     }
 
-    @if (toast()) {
-      <p class="toast" role="status">اتنسخ</p>
+    @if (toast(); as text) {
+      <p class="toast" role="status">{{ text }}</p>
+    }
+
+    @if (dragging()) {
+      <div class="drop" aria-hidden="true"><span>سيب الملفات هنا علشان تبعتها</span></div>
     }
   </div>
 
-  <app-chat-composer (submitted)="send($event)" />
+  <app-chat-composer (submitted)="send($event)" (notice)="showToast($event, 4000)" />
 </div>
+
+@if (viewing(); as view) {
+  <app-media-viewer [view]="view" (closed)="viewing.set(null)" />
+}
+
+@if (call.state() !== 'idle') {
+  <app-call-screen />
+}
