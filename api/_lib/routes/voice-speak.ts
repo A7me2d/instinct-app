@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../_lib/auth';
-import { VoiceApiError, speak, ttsConfigured } from '../_lib/voice';
+import { requireSession } from '../auth';
+import { VoiceApiError, speak, ttsConfigured } from '../voice';
 
 /** OpenAI's input limit for speech. */
 const MAX_TEXT = 4096;

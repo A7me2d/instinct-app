@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { readUserSession } from '../_lib/auth';
-import { markSeen, pushConfigured } from '../_lib/push';
+import { readUserSession } from '../auth';
+import { markSeen, pushConfigured } from '../push';
 
 /** The app showed messages up to `id`; no notification is needed for them. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {

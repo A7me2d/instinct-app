@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../_lib/auth';
-import { pushConfigured, removePush } from '../_lib/push';
+import { requireSession } from '../auth';
+import { pushConfigured, removePush } from '../push';
 
 /** Turns notifications off for this login and deletes what was stored for them. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {

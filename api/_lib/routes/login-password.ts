@@ -1,13 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Api } from 'telegram';
 import { computeCheck } from 'telegram/Password';
-import { clearPendingLogin, readPendingLogin, setUserSession } from '../_lib/auth';
+import { clearPendingLogin, readPendingLogin, setUserSession } from '../auth';
 import {
   errorMessageOf,
   finishLogin,
   sendTelegramError,
   withTemporaryClient,
-} from '../_lib/telegram';
+} from '../telegram';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');

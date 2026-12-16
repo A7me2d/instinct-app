@@ -20,19 +20,16 @@
     }
   ],
   "functions": {
-    "api/push/check.ts": {
+    "api/push/*.ts": {
+      "maxDuration": 60
+    },
+    "api/voice/*.ts": {
       "maxDuration": 60
     },
     "api/upload.ts": {
       "maxDuration": 60
     },
     "api/media.ts": {
-      "maxDuration": 60
-    },
-    "api/voice/transcribe.ts": {
-      "maxDuration": 60
-    },
-    "api/voice/speak.ts": {
       "maxDuration": 60
     }
   }

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { accessCodeMatches, delayFailed, setPendingLogin } from '../_lib/auth';
+import { accessCodeMatches, delayFailed, setPendingLogin } from '../auth';
 import {
   apiCredentials,
   errorMessageOf,
@@ -8,7 +8,7 @@ import {
   sendIfNotConfigured,
   sendIfRateLimited,
   withTemporaryClient,
-} from '../_lib/telegram';
+} from '../telegram';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');

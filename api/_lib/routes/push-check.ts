@@ -2,7 +2,7 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import bigInt from 'big-integer';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Api } from 'telegram';
-import { describeMedia, type MediaInfo } from '../_lib/media';
+import { describeMedia, type MediaInfo } from '../media';
 import {
   listPushes,
   pushConfigured,
@@ -10,8 +10,8 @@ import {
   removePushByKey,
   sendPush,
   type StoredPush,
-} from '../_lib/push';
-import { getUserClient, isDeadSession } from '../_lib/telegram';
+} from '../push';
+import { getUserClient, isDeadSession } from '../telegram';
 
 const BODY_MAX = 180;
 /** An incoming message this long after the user last wrote is Instinct reaching out: it rings. */

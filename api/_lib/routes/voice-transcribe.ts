@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../_lib/auth';
-import { VoiceApiError, sttConfigured, transcribe } from '../_lib/voice';
+import { requireSession } from '../auth';
+import { VoiceApiError, sttConfigured, transcribe } from '../voice';
 
 /** About four minutes of compressed speech; also under Vercel's 4.5 MB request limit. */
 const MAX_AUDIO = 4 * 1024 * 1024;
